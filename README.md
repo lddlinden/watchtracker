@@ -40,10 +40,17 @@ Building the project is as simple as
 ```bash
 docker compose -f docker-builder.yml run --rm builder
 ```
-While building, an SSL certificate required for `https` connections is created. It is possible 
-to specify a domain and/or an ip address using environment variables `DOMAIN` and `IP`
+By default, the build does not generate an SSL certificate and the application serves HTTP.
+This is suitable when a reverse proxy such as Nginx Proxy Manager handles HTTPS. To generate
+a self-signed certificate for direct HTTPS connections, set `GENERATE_SSL_CERT=true`; the
+optional `DOMAIN` and `IP` variables set its subject alternative names. Also set
+`SERVER_SSL_ENABLED=true` when running the application to use that certificate:
 ```bash
-docker compose -f docker-builder.yml run --rm -e DOMAIN=example.com -e IP=123.45.67.89 builder
+docker compose -f docker-builder.yml run --rm \
+  -e GENERATE_SSL_CERT=true \
+  -e DOMAIN=example.com \
+  -e IP=123.45.67.89 \
+  builder
 ```
 
 ### Choose the database and start the application
@@ -96,7 +103,20 @@ The binary is configured to use embedded H2 database. Three folders are created 
 
 ### Logging in
 
-Web UI is available on `https://<hostname>:8003`. To log in, use default credentials `admin`/`password`.
+Web UI is available on `http://<hostname>:8003` by default. To log in, use default credentials
+`admin`/`password`.
+
+### Running behind Nginx Proxy Manager
+
+Configure the Nginx Proxy Manager proxy host to forward to the application over HTTP on port
+`8003`, and enable WebSocket support. Nginx Proxy Manager handles HTTPS for browser access;
+the application containers have `SERVER_SSL_ENABLED=false`. Keep direct access to port `8003`
+restricted to the proxy.
+
+Watch traffic is not HTTP: expose TCP port `8001` to the internet and configure it as a TCP
+Stream in Nginx Proxy Manager (or forward it directly to the application). Do not proxy it as
+a regular HTTP host. Port `8002` is a separate device-debug listener; expose it only when
+actively using device debug logging.
 
 ### Assign a device
 

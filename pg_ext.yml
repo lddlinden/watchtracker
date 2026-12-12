@@ -13,6 +13,7 @@ services:
       - ./logs:/app/logs
     environment:
       - TZ=Europe/Moscow
+      - SERVER_SSL_ENABLED=false
       - SPRING_JPA_DATABASE=POSTGRESQL
       - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQL10Dialect
       - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver

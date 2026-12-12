@@ -16,6 +16,7 @@ services:
       - ./logs:/app/logs
     environment:
       - TZ=Europe/Moscow
+      - SERVER_SSL_ENABLED=false
       - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.H2Dialect
       - SPRING_DATASOURCE_URL=jdbc:h2:file:./data/data
       - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.h2.Driver
@@ -43,6 +44,7 @@ services:
       - ./logs:/app/logs
     environment:
       - TZ=Europe/Moscow
+      - SERVER_SSL_ENABLED=false
       - SPRING_JPA_DATABASE=POSTGRESQL
       - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQL10Dialect
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres/kidtracker
@@ -65,6 +67,7 @@ services:
       - ./logs:/app/logs
     environment:
       - TZ=Europe/Moscow
+      - SERVER_SSL_ENABLED=false
       - SPRING_JPA_DATABASE=POSTGRESQL
       - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQL10Dialect
       - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
