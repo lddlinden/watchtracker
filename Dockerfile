@@ -1,4 +1,4 @@
-FROM openjdk:8
+FROM eclipse-temurin:11-jre-jammy
 MAINTAINER Sergey Shadchin (sergei.shadchin@gmail.com)
 
 RUN mkdir -p /app
