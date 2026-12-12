@@ -1,4 +1,4 @@
-# Kid Tracker
+# Watch Tracker
 
 ## Motivation
 
@@ -36,15 +36,27 @@ And last, but not least, it is free of charge and ads :).
 
 ### Build application
 
-Building the project is as simple as
+Build the project with Docker Compose:
 ```bash
 docker compose -f docker-builder.yml run --rm builder
 ```
-While building, an SSL certificate required for `https` connections is created. It is possible 
-to specify a domain and/or an ip address using environment variables `DOMAIN` and `IP`
+The build uses Java 11 and Node.js 20. By default, the build does not generate an SSL certificate,
+and the application serves HTTP. This is suitable when a reverse proxy such as Nginx Proxy Manager
+handles HTTPS.
+
+To generate a self-signed certificate for direct HTTPS connections, set
+`GENERATE_SSL_CERT=true`. The optional `DOMAIN` and `IP` variables set the certificate's subject
+alternative names:
 ```bash
-docker compose -f docker-builder.yml run --rm -e DOMAIN=example.com -e IP=123.45.67.89 builder
+docker compose -f docker-builder.yml run --rm \
+  -e GENERATE_SSL_CERT=true \
+  -e DOMAIN=example.com \
+  -e IP=123.45.67.89 \
+  builder
 ```
+
+When starting the application, set `SERVER_SSL_ENABLED=true` to enable HTTPS with the generated
+certificate. If you do not set it, the application listens over HTTP.
 
 ### Choose the database and start the application
 
@@ -81,8 +93,8 @@ In the last case you still need to complete `db.env` file with database URL and 
 
 ### Run from binary
 
-It is also possible to skip the boring building phase and run the binary
-attached to release (java 8 or higher is supposed to be installed)
+It is also possible to skip the building phase and run the binary attached to a release.
+Java 11 or higher is required.
 ```bash
 java -jar kidtracker.jar
 ```
@@ -96,7 +108,19 @@ The binary is configured to use embedded H2 database. Three folders are created 
 
 ### Logging in
 
-Web UI is available on `https://<hostname>:8003`. To log in, use default credentials `admin`/`password`.
+The Web UI is available on `http://<hostname>:8003` by default. To log in, use the default
+credentials `admin`/`password`.
+
+### Running behind Nginx Proxy Manager
+
+Configure an Nginx Proxy Manager proxy host to forward to the application over HTTP on port
+`8003`, and enable WebSocket support. Nginx Proxy Manager handles HTTPS for browser access.
+Keep direct access to port `8003` restricted to the proxy.
+
+Watch traffic is not HTTP: expose TCP port `8001` to the internet and configure it as a TCP
+Stream in Nginx Proxy Manager, or forward it directly to the application. Do not proxy it as a
+regular HTTP host. Port `8002` is a separate device-debug listener; expose it only while
+actively using device debug logging.
 
 ### Assign a device
 
